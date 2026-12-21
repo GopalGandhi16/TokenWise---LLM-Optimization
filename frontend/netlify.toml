@@ -1,0 +1,21 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The site lives in the `frontend/` folder, which is the project's base directory.
+# Paths below are relative to that folder.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Single-page app fallback so deep links like /calculator, /results and
+# /report/:reportId serve index.html (mirrors the rewrite in vercel.json).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    Referrer-Policy = "strict-origin-when-cross-origin"
