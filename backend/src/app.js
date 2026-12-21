@@ -24,7 +24,7 @@ app.use(
         return callback(null, true);
       }
 
-      const normalizedOrigin = origin.replace(/\/+$/, "");
+      const normalizedOrigin = origin.trim().replace(/\/+$/, "").toLowerCase();
       if (env.allowedOrigins.includes(normalizedOrigin)) {
         return callback(null, true);
       }

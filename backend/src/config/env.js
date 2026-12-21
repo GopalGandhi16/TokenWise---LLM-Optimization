@@ -8,7 +8,7 @@ const parseAllowedOrigins = (value) => {
 
   return value
     .split(",")
-    .map((origin) => origin.trim().replace(/\/+$/, ""))
+    .map((origin) => origin.trim().replace(/\/+$/, "").toLowerCase())
     .filter(Boolean);
 };
 

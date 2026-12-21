@@ -1,9 +1,10 @@
+import { normalizeApiBaseUrl } from "./apiUrl.js";
+
 export const APP_NAME = "TokenWise";
 export const APP_TAGLINE = "LLM API Cost Optimization Platform";
 export const SPRINT_LABEL = "Sprint 6 — Production Ready";
 
-export const API_BASE_URL =
-  import.meta.env?.VITE_API_URL?.trim() || "http://localhost:5000/api/v1";
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env?.VITE_API_URL);
 
 export const STORAGE_KEYS = {
   WORKLOADS: "tokenwise_workloads_v1",

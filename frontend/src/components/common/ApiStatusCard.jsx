@@ -1,29 +1,29 @@
 import { Database, RefreshCw, Server, Wifi, WifiOff } from "lucide-react";
 import { useApiHealth } from "../../hooks/useApiHealth.js";
+import { buildApiUrl } from "../../utils/apiUrl.js";
 import { API_BASE_URL } from "../../utils/constants.js";
+import { getHealthDisplayState } from "../../utils/healthStatus.js";
 import StatusBadge from "./StatusBadge.jsx";
 
 function ApiStatusCard() {
-  const { status, data, error, latencyMs, checkedAt, isLoading, recheck } =
-    useApiHealth();
+  const {
+    status,
+    data,
+    error,
+    attempt,
+    latencyMs,
+    checkedAt,
+    isLoading,
+    recheck,
+  } = useApiHealth();
 
-  const isOnline = status === "online";
-  const dbStatus = data?.database || "unknown";
-  const isDbConnected = dbStatus === "connected";
+  const { isOnline, isTimeout, apiBadge, dbBadge } = getHealthDisplayState({
+    status,
+    data,
+    attempt,
+  });
 
-  const apiBadge = isLoading
-    ? { label: "Checking...", variant: "slate", pulse: true }
-    : isOnline
-      ? { label: "Online", variant: "emerald", pulse: false }
-      : { label: "Offline", variant: "rose", pulse: false };
-
-  const dbBadge = isLoading
-    ? { label: "Checking...", variant: "slate", pulse: true }
-    : !isOnline
-      ? { label: "Unavailable", variant: "slate", pulse: false }
-      : isDbConnected
-        ? { label: "Connected", variant: "emerald", pulse: false }
-        : { label: dbStatus, variant: "amber", pulse: false };
+  const healthEndpointUrl = buildApiUrl(API_BASE_URL, "/health");
 
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm">
@@ -35,7 +35,9 @@ function ApiStatusCard() {
                 ? "bg-emerald-50 text-emerald-600"
                 : isLoading
                   ? "bg-slate-100 text-slate-500"
-                  : "bg-rose-50 text-rose-600"
+                  : isTimeout
+                    ? "bg-amber-50 text-amber-600"
+                    : "bg-rose-50 text-rose-600"
             }`}
           >
             {isOnline ? (
@@ -48,8 +50,8 @@ function ApiStatusCard() {
             <h3 className="text-base font-semibold text-navy">
               Live API Health Check
             </h3>
-            <p className="mt-0.5 font-mono text-xs text-slate-500">
-              GET {API_BASE_URL}/health
+            <p className="mt-0.5 break-all font-mono text-xs text-slate-500">
+              GET {healthEndpointUrl}
             </p>
           </div>
         </div>
@@ -107,6 +109,13 @@ function ApiStatusCard() {
         </div>
       </div>
 
+      {isLoading && attempt > 1 && (
+        <div className="mt-4 rounded-xl border border-amber-100 bg-amber-50/70 px-4 py-3 text-xs text-amber-900">
+          Backend is taking longer than usual (common during Render Free cold
+          starts). Retrying automatically (attempt {attempt})...
+        </div>
+      )}
+
       {isOnline && data && (
         <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/60 px-4 py-3 text-sm text-emerald-900">
           <p className="font-medium">{data.message}</p>
@@ -117,9 +126,31 @@ function ApiStatusCard() {
       )}
 
       {!isLoading && error && (
-        <div className="mt-4 rounded-xl border border-rose-100 bg-rose-50/70 px-4 py-3 text-sm text-rose-800">
-          <p className="font-medium">Connection Error</p>
-          <p className="mt-0.5 text-xs text-rose-700">{error}</p>
+        <div
+          className={`mt-4 rounded-xl border px-4 py-3 text-sm ${
+            isTimeout
+              ? "border-amber-100 bg-amber-50/70 text-amber-900"
+              : "border-rose-100 bg-rose-50/70 text-rose-800"
+          }`}
+        >
+          <p className="font-medium">
+            {isTimeout ? "Health Check Timed Out" : "Connection Error"}
+          </p>
+          <p
+            className={`mt-0.5 text-xs ${
+              isTimeout ? "text-amber-800" : "text-rose-700"
+            }`}
+          >
+            {error}
+          </p>
+          <p
+            className={`mt-1 text-xs ${
+              isTimeout ? "text-amber-700" : "text-rose-600"
+            }`}
+          >
+            MongoDB Atlas status could not be verified because no health
+            response was received from the backend.
+          </p>
         </div>
       )}
     </div>
