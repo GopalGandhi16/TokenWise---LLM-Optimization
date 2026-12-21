@@ -1,0 +1,40 @@
+# Render Blueprint for TokenWise Backend API
+# Deploy from GitHub -> Blueprints -> select this repo.
+# Set secret values in the Render Dashboard (sync: false keeps them out of Git).
+
+services:
+  - type: web
+    name: tokenwise-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_URL
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: DAILY_LLM_BUDGET_USD
+        value: "5"
+      - key: REPORT_RATE_LIMIT_WINDOW_MS
+        value: "900000"
+      - key: REPORT_RATE_LIMIT_MAX
+        value: "30"
+      - key: LEAD_RATE_LIMIT_WINDOW_MS
+        value: "900000"
+      - key: LEAD_RATE_LIMIT_MAX
+        value: "10"
