@@ -7,6 +7,7 @@ import leadRoutes from "./leadRoutes.js";
 
 const router = Router();
 
+
 router.use("/health", healthRoutes);
 router.use("/analyze", analyzeRoutes);
 router.use("/calculate", calculateRoutes);
